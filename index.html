@@ -111,6 +111,7 @@ footer strong {color:var(--gold)}
   <nav>
    <a href="#home">Home</a>
    <a href="#live">Live TV</a>
+   <a href="#broadcast-options">Broadcasting</a>
    <a href="#replays">Replays</a>
    <a href="#audio">Audio</a>
    <a href="#gallery">Gallery</a>
@@ -147,6 +148,33 @@ footer strong {color:var(--gold)}
  <div class="notice">
   <strong>Live TV:</strong> This player is connected to our official YouTube channel. It will display the broadcast when a live stream is active. If no programme is live, YouTube may show that the stream is unavailable.
   <br><a href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Open our YouTube Live page</a>
+ </div>
+</section>
+
+<section class="container" id="broadcast-options">
+ <div class="section-title">
+  <h2>PRESENTER BROADCASTING OPTIONS</h2>
+  <p>Choose where you would like your programme to be streamed.</p>
+ </div>
+ <div class="card">
+  <form id="broadcastRequestForm">
+   <label for="broadcastName">Presenter's full name</label>
+   <input id="broadcastName" required placeholder="Enter your full name">
+   <label for="broadcastEmail">Email address</label>
+   <input id="broadcastEmail" type="email" required placeholder="Enter your email address">
+   <label for="broadcastPlatform">Preferred broadcast destination</label>
+   <select id="broadcastPlatform" required>
+    <option value="YouTube only">YouTube only</option>
+    <option value="Facebook only">Facebook only</option>
+    <option value="YouTube and Facebook simultaneously">YouTube and Facebook simultaneously</option>
+   </select>
+   <label for="broadcastProgramme">Programme name or details</label>
+   <textarea id="broadcastProgramme" required placeholder="Tell us the name and nature of your programme"></textarea>
+   <button class="btn" type="submit">REQUEST PRESENTER BROADCAST ACCESS</button>
+  </form>
+  <div class="notice">
+   <strong>Broadcasting setup in progress:</strong> This form sends an access request to the network by email. It does not start a live broadcast. The administrator must first configure and authorise the YouTube and/or Facebook destinations and approve presenter access. Never enter or send your account password or stream key.
+  </div>
  </div>
 </section>
 
@@ -315,6 +343,16 @@ document.getElementById("messageForm").addEventListener("submit", function(e) {
     "FULL GOSPEL NETWORK - " + document.getElementById("msgType").value,
     "Name: " + document.getElementById("msgName").value +
     "\nMessage: " + document.getElementById("msgBody").value
+  );
+});
+
+document.getElementById("broadcastRequestForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  prepareEmail("FULL GOSPEL MEDIA NETWORK - Presenter Broadcast Access Request",
+    "Presenter: " + document.getElementById("broadcastName").value +
+    "\\nEmail: " + document.getElementById("broadcastEmail").value +
+    "\\nPreferred destination: " + document.getElementById("broadcastPlatform").value +
+    "\\nProgramme details: " + document.getElementById("broadcastProgramme").value
   );
 });
 
