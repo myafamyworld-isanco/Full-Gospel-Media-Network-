@@ -1,11 +1,334 @@
 
-<div class="livebox" style="flex-direction:column;gap:15px;padding:15px;text-align:center">
-  <span>FULL GOSPEL LIVE TV</span>
-  <a class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener">
-    ▶ WATCH LIVE ON YOUTUBE
-  </a>
-  <a href="https://www.youtube.com/@FullGospelMediaNetwork" target="_blank" rel="noopener" style="color:#e7c66d">
-    Visit our YouTube channel
-  </a>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07152d">
+<meta name="description" content="FULL GOSPEL MEDIA NETWORK - Broadcasting the Gospel to the World.">
+<title>FULL GOSPEL MEDIA NETWORK</title>
 
+<style>
+:root {
+  --navy:#07152d;
+  --blue:#123b70;
+  --gold:#d8b45a;
+  --white:#ffffff;
+  --muted:#aebbd0;
+}
+* {box-sizing:border-box;scroll-behavior:smooth}
+body {
+  margin:0;background:var(--navy);color:white;
+  font-family:Arial,Helvetica,sans-serif;line-height:1.6;
+}
+a {color:inherit;text-decoration:none}
+header {
+  background:#091b36;border-bottom:2px solid var(--gold);
+  position:sticky;top:0;z-index:10;
+}
+.nav {
+  max-width:1150px;margin:auto;padding:15px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;
+}
+.brand {font-weight:bold;font-size:17px;color:var(--gold)}
+nav {display:flex;gap:17px;flex-wrap:wrap}
+nav a {font-size:13px;color:white}
+nav a:hover {color:var(--gold)}
+.hero {
+  text-align:center;padding:85px 20px 75px;
+  background:linear-gradient(135deg,#07152d,#123b70,#07152d);
+  border-bottom:1px solid #30496d;
+}
+.hero h1 {font-size:clamp(30px,6vw,55px);line-height:1.15;margin:12px 0}
+.gold {color:var(--gold)}
+.hero p {color:#d6e0ee;max-width:650px;margin:15px auto}
+.eyebrow {color:var(--gold);letter-spacing:3px;font-size:12px}
+.btn {
+  display:inline-block;padding:12px 22px;border-radius:5px;
+  background:var(--gold);color:#07152d;font-weight:bold;
+  margin:8px 5px;border:0;cursor:pointer;
+}
+.btn.outline {background:transparent;color:white;border:1px solid var(--gold)}
+.container {max-width:1100px;margin:auto;padding:45px 20px}
+.section-title {text-align:center;margin-bottom:28px}
+.section-title h2 {font-size:29px;margin:0;color:var(--gold)}
+.section-title p {color:var(--muted)}
+.grid {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+}
+.card {
+  background:#102747;border:1px solid #294568;
+  padding:23px;border-radius:10px;
+}
+.card h3 {color:var(--gold);margin-top:0}
+.card p {color:#c1ccdc;font-size:14px}
+.icon {font-size:28px}
+.live-screen {
+  background:#000;border:2px solid var(--gold);
+  border-radius:10px;overflow:hidden;
+}
+.video-placeholder {
+  aspect-ratio:16/9;display:flex;align-items:center;
+  justify-content:center;text-align:center;padding:20px;
+  background:linear-gradient(135deg,#07152d,#142c4c);
+}
+.video-placeholder h3 {color:var(--gold)}
+iframe {width:100%;aspect-ratio:16/9;border:0;display:block}
+.notice {
+  background:#182f4d;border-left:4px solid var(--gold);
+  padding:15px;margin-top:15px;color:#dce5f2;
+}
+form {display:grid;gap:12px}
+input,textarea,select {
+  width:100%;padding:13px;border-radius:5px;
+  border:1px solid #466080;background:#07152d;
+  color:white;font-size:15px;
+}
+textarea {min-height:110px;resize:vertical}
+label {font-size:13px;color:#dce5f2}
+footer {
+  text-align:center;padding:30px 20px;
+  background:#040d1d;border-top:2px solid var(--gold);
+  color:#aebbd0;font-size:13px;
+}
+footer strong {color:var(--gold)}
+@media(max-width:600px) {
+  .nav {justify-content:center}
+  nav {justify-content:center;gap:12px}
+  nav a {font-size:12px}
+  .hero {padding:60px 16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="nav">
+  <div class="brand">✦ FULL GOSPEL MEDIA NETWORK</div>
+  <nav>
+   <a href="#home">Home</a>
+   <a href="#live">Live TV</a>
+   <a href="#replays">Replays</a>
+   <a href="#audio">Audio</a>
+   <a href="#gallery">Gallery</a>
+   <a href="#community">Messages</a>
+   <a href="#membership">Join Us</a>
+   <a href="#contact">Contact</a>
+  </nav>
+ </div>
+</header>
+
+<section class="hero" id="home">
+ <div class="eyebrow">CHRISTIAN TELEVISION • RADIO • DIGITAL MINISTRY</div>
+ <h1>FULL GOSPEL<br><span class="gold">MEDIA NETWORK</span></h1>
+ <h3>Broadcasting the Gospel to the World</h3>
+ <p>A platform dedicated to spreading the Word of God through television, gospel music, preaching, worship, testimonies and Christian media.</p>
+ <a class="btn" href="#live">WATCH LIVE</a>
+ <a class="btn outline" href="#membership">BECOME A MEMBER</a>
+</section>
+
+<section class="container" id="live">
+ <div class="section-title">
+  <h2>FULL GOSPEL LIVE TV</h2>
+  <p>Experience the Word of God wherever you are.</p>
+ </div>
+ <div class="live-screen">
+  <div class="video-placeholder">
+   <div>
+    <div class="icon">▶</div>
+    <h3>FULL GOSPEL LIVE TV</h3>
+    <p>Our live broadcasting service is being prepared.</p>
+    <a class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener">VISIT OUR LIVE CHANNEL</a>
+   </div>
+  </div>
+ </div>
+ <div class="notice">
+  <strong>Broadcast announcement:</strong> Live programmes will appear here when broadcasting begins. You can also visit our official YouTube channel.
+ </div>
+</section>
+
+<section class="container" id="replays">
+ <div class="section-title">
+  <h2>SERMONS & REBROADCASTS</h2>
+  <p>Watch previous services, sermons, worship and special programmes.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="icon">📺</div>
+   <h3>Previous Broadcasts</h3>
+   <p>Watch previously recorded broadcasts and services.</p>
+   <a class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork/videos" target="_blank" rel="noopener">WATCH VIDEOS</a>
+  </div>
+  <div class="card">
+   <div class="icon">🙏</div>
+   <h3>Sermons & Preaching</h3>
+   <p>Receive biblical teachings and messages of encouragement.</p>
+   <a class="btn outline" href="https://www.youtube.com/@FullGospelMediaNetwork/videos" target="_blank" rel="noopener">EXPLORE SERMONS</a>
+  </div>
+ </div>
+</section>
+
+<section class="container" id="audio">
+ <div class="section-title">
+  <h2>GOSPEL AUDIO & LIVE RADIO</h2>
+  <p>Listen, worship and grow in faith.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="icon">🎵</div>
+   <h3>Gospel Music</h3>
+   <p>Our gospel music and worship audio library is coming soon.</p>
+  </div>
+  <div class="card">
+   <div class="icon">📻</div>
+   <h3>FULL GOSPEL LIVE RADIO</h3>
+   <p>Live audio broadcasting will be activated when our radio streaming service is connected.</p>
+   <button class="btn outline" disabled>RADIO COMING SOON</button>
+  </div>
+  <div class="card">
+   <div class="icon">🎙️</div>
+   <h3>Christian Podcasts</h3>
+   <p>Interviews, discussions, testimonies and Christian conversations.</p>
+  </div>
+ </div>
+</section>
+
+<section class="container" id="gallery">
+ <div class="section-title">
+  <h2>MEDIA GALLERY</h2>
+  <p>Pictures, events, conferences and ministry activities.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="icon">📸</div>
+   <h3>Photo Gallery</h3>
+   <p>Our ministry photographs and event memories will be displayed here.</p>
+  </div>
+  <div class="card">
+   <div class="icon">🎬</div>
+   <h3>Video Gallery</h3>
+   <p>Explore our ministry videos and special features.</p>
+   <a class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork/videos" target="_blank" rel="noopener">VIEW VIDEOS</a>
+  </div>
+ </div>
+</section>
+
+<section class="container" id="community">
+ <div class="section-title">
+  <h2>CHRISTIAN COMMUNITY</h2>
+  <p>Share your testimony, encouragement or message with us.</p>
+ </div>
+ <div class="card">
+  <form id="messageForm">
+   <label>Your name</label>
+   <input id="msgName" required placeholder="Enter your name">
+   <label>Message type</label>
+   <select id="msgType">
+    <option>Testimony</option>
+    <option>Prayer request</option>
+    <option>Christian message</option>
+    <option>General enquiry</option>
+   </select>
+   <label>Your message</label>
+   <textarea id="msgBody" required placeholder="Write your message here..."></textarea>
+   <button class="btn" type="submit">SEND MESSAGE</button>
+  </form>
+  <p class="notice">Messages will be prepared for submission by email. A public community message board with moderation will be added when the website database is connected.</p>
+ </div>
+</section>
+
+<section class="container" id="membership">
+ <div class="section-title">
+  <h2>JOIN OUR NETWORK</h2>
+  <p>Become part of the FULL GOSPEL MEDIA NETWORK community.</p>
+ </div>
+ <div class="card">
+  <form id="memberForm">
+   <label>Full name</label>
+   <input id="memberName" required placeholder="Your full name">
+   <label>Email address</label>
+   <input id="memberEmail" type="email" required placeholder="Your email">
+   <label>Phone number</label>
+   <input id="memberPhone" type="tel" required placeholder="Your contact number">
+   <label>Membership interest</label>
+   <select id="memberType">
+    <option>General membership</option>
+    <option>Church or ministry partnership</option>
+    <option>Volunteer</option>
+    <option>Media and broadcasting team</option>
+    <option>Prayer and support team</option>
+   </select>
+   <label>Why would you like to join?</label>
+   <textarea id="memberReason" placeholder="Tell us about yourself"></textarea>
+   <button class="btn" type="submit">SUBMIT MEMBERSHIP APPLICATION</button>
+  </form>
+ </div>
+</section>
+
+<section class="container" id="contact">
+ <div class="section-title">
+  <h2>CONTACT FULL GOSPEL MEDIA NETWORK</h2>
+  <p>Connect with us, partner with us and spread the Gospel.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <h3>Church & Ministry Enquiries</h3>
+   <p>For ministry partnerships, church invitations and conferences.</p>
+   <p>Contact details to be updated.</p>
+  </div>
+  <div class="card">
+   <h3>Digital Media</h3>
+   <p>Follow our official YouTube channel.</p>
+   <a class="btn" href="https://www.youtube.com/@FullGospelMediaNetwork" target="_blank" rel="noopener">SUBSCRIBE ON YOUTUBE</a>
+  </div>
+ </div>
+</section>
+
+<footer>
+ <strong>FULL GOSPEL MEDIA NETWORK</strong>
+ <p>Broadcasting the Gospel to the World.</p>
+ <p>Television • Radio • Worship • Preaching • Community</p>
+ <p>© <span id="year"></span> FULL GOSPEL MEDIA NETWORK. All rights reserved.</p>
+</footer>
+
+<script>
+document.getElementById("year").textContent = new Date().getFullYear();
+
+function prepareEmail(subject, body) {
+  // Replace this address when the official network email is ready.
+  const recipient = "ADD_YOUR_OFFICIAL_EMAIL_HERE";
+  if (recipient.includes("ADD_YOUR")) {
+    alert("The website email address must first be configured by the administrator.");
+    return;
+  }
+  window.location.href = "mailto:" + recipient +
+    "?subject=" + encodeURIComponent(subject) +
+    "&body=" + encodeURIComponent(body);
+}
+
+document.getElementById("messageForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  prepareEmail(
+    "FULL GOSPEL NETWORK - " + document.getElementById("msgType").value,
+    "Name: " + document.getElementById("msgName").value +
+    "\nMessage: " + document.getElementById("msgBody").value
+  );
+});
+
+document.getElementById("memberForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  prepareEmail("FULL GOSPEL NETWORK - Membership Application",
+    "Name: " + document.getElementById("memberName").value +
+    "\nEmail: " + document.getElementById("memberEmail").value +
+    "\nPhone: " + document.getElementById("memberPhone").value +
+    "\nMembership: " + document.getElementById("memberType").value +
+    "\nReason: " + document.getElementById("memberReason").value
+  );
+});
+</script>
+
+</body>
+</html>
