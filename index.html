@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07152e">
+<title>FULL GOSPEL MEDIA NETWORK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07152e;color:white;font-family:Arial,sans-serif}
+header{background:#0c2043;padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-weight:bold;color:#e7c66d;font-size:19px}
+nav{display:flex;gap:15px;overflow-x:auto;padding:12px;background:#102950}
+nav a{color:white;text-decoration:none;white-space:nowrap;font-size:13px}
+.hero{padding:55px 22px;text-align:center;background:linear-gradient(140deg,#102d60,#07152e)}
+.hero small{color:#e7c66d;letter-spacing:3px}
+h1{font-size:35px;margin:15px 0}
+.hero p{color:#d1d9e8;line-height:1.6}
+.btn{display:inline-block;background:#d8b65c;color:#07152e;padding:13px 22px;border:0;border-radius:6px;text-decoration:none;font-weight:bold;margin:8px 4px;cursor:pointer}
+.btn.secondary{background:#173d76;color:white}
+section{padding:28px 18px}
+h2{color:#e7c66d;font-size:23px}
+.sub{color:#b7c4d8;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.card{background:#10264a;border:1px solid #203c65;border-radius:10px;overflow:hidden}
+.thumb{height:110px;background:linear-gradient(135deg,#174b85,#07152e);display:flex;align-items:center;justify-content:center;font-size:35px}
+.card div:last-child{padding:12px}
+.card h3{font-size:15px;margin:3px 0 7px}
+.card p{font-size:12px;color:#b7c4d8}
+.live{background:#101f3c;border:1px solid #b28e3e;padding:20px;border-radius:12px;text-align:center}
+.livebox{background:#030914;height:175px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#e7c66d;margin:15px 0}
+form{display:grid;gap:12px}
+input,textarea{width:100%;padding:13px;border-radius:6px;border:1px solid #456080;background:#10264a;color:white;font-size:15px}
+footer{text-align:center;padding:28px;background:#040d1d;color:#aebbd0;font-size:13px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.hero{padding:85px}.hero h1{font-size:48px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">✝ FULL GOSPEL</div>
+<div style="font-size:11px;color:#e7c66d">MEDIA NETWORK</div>
+</header>
+<nav>
+<a href="#home">Home</a>
+<a href="#live">Live TV</a>
+<a href="#sermons">Sermons</a>
+<a href="#music">Gospel Music</a>
+<a href="#podcasts">Podcasts</a>
+<a href="#books">Books</a>
+<a href="#prayer">Prayer</a>
+<a href="#events">Events</a>
+</nav>
+<main>
+<div class="hero" id="home">
+<small>FAITH • TRUTH • THE GOSPEL</small>
+<h1>FULL GOSPEL<br>MEDIA NETWORK</h1>
+<p>Bringing the message of hope, faith and salvation to the world through Christian media.</p>
+<a class="btn" href="#live">WATCH LIVE</a>
+<a class="btn secondary" href="#sermons">EXPLORE MEDIA</a>
+</div>
+<section id="live">
+<div class="live">
+<h2>🔴 LIVE BROADCAST</h2>
+<div class="livebox">Your live broadcast will appear here.</div>
+<p class="sub">Stay connected to the Word of God.</p>
+</div>
+</section>
+<section id="sermons">
+<h2>Latest Sermons</h2>
+<p class="sub">Messages of faith, hope and spiritual growth.</p>
+<div class="grid">
+<div class="card"><div class="thumb">▶</div><div><h3>Walking in Faith</h3><p>Christian preaching</p></div></div>
+<div class="card"><div class="thumb">✝</div><div><h3>The Power of Prayer</h3><p>Inspirational message</p></div></div>
+</div>
+</section>
+<section id="music">
+<h2>Gospel Music</h2>
+<p class="sub">Praise and worship through music.</p>
+<div class="grid">
+<div class="card"><div class="thumb">♫</div><div><h3>Gospel Worship</h3><p>Music library</p></div></div>
+<div class="card"><div class="thumb">♪</div><div><h3>Latest Praise</h3><p>Coming soon</p></div></div>
+</div>
+</section>
+<section id="podcasts">
+<h2>Podcasts & Audio</h2>
+<p class="sub">Listen to Christian discussions and teachings.</p>
+</section>
+<section id="books">
+<h2>Christian Books</h2>
+<p class="sub">Reading resources for your spiritual journey.</p>
+</section>
+<section id="events">
+<h2>Events & Conferences</h2>
+<p class="sub">Discover upcoming Christian gatherings and programmes.</p>
+</section>
+<section id="prayer">
+<h2>Prayer Requests</h2>
+<p class="sub">Share your prayer request with our ministry team.</p>
+<form id="prayerForm">
+<input id="name" placeholder="Your name" required>
+<input id="email" type="email" placeholder="Your email (optional)">
+<textarea id="request" rows="4" placeholder="Write your prayer request..." required></textarea>
+<button class="btn" type="submit">SUBMIT PRAYER REQUEST</button>
+</form>
+<p id="message" class="sub"></p>
+</section>
+<section id="donate">
+<h2>Support the Ministry</h2>
+<p class="sub">Help us spread the Gospel through Christian media.</p>
+<button class="btn" onclick="alert('Donation information will be added soon.')">SUPPORT OUR WORK</button>
+</section>
+</main>
+<footer>
+<strong>FULL GOSPEL MEDIA NETWORK</strong>
+<p>Faith • Truth • The Gospel</p>
+<p>© 2026 Full Gospel Media Network. All rights reserved.</p>
+</footer>
+<script>
+document.getElementById("prayerForm").addEventListener("submit",function(e){
+e.preventDefault();
+document.getElementById("message").textContent="Thank you. The prayer form is currently a demonstration and is not yet connected to a ministry inbox.";
+this.reset();
+});
+</script>
+</body>
+</html>
