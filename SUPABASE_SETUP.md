@@ -51,7 +51,7 @@ Confirm exactly one row was updated. They can then sign in with their own creden
 - **Second administrator (Manager):** can review and approve/reject presenter accounts and coordinate network operations, but cannot modify administrator accounts, promote users to administrator, or change administrator roles.
 - **Presenters:** can view their own profile and use presenter features after approval. They cannot approve themselves or manage other accounts.
 
-The database enforces the administrator hierarchy for profile updates. The website currently displays a shared administrator dashboard; additional manager-specific content-management controls can be added in a later interface update.
+The database enforces the administrator hierarchy for profile updates. Both administrators can use the content centre. Only the primary Owner can change administrator roles and manage the second administrator's access.
 
 ## Security
 - Browser code uses only the Project URL and publishable key.
@@ -60,4 +60,17 @@ The database enforces the administrator hierarchy for profile updates. The websi
 - Keep email confirmation enabled where practical.
 
 ## Not yet implemented
-This setup activates account/profile storage and approval permissions only after the SQL is run and both administrators are provisioned. It does not yet provide actual start/stop live broadcasting, Facebook/YouTube simulcasting, a Facebook Page connection, radio streaming, or a full media upload CMS.
+The website now includes the administrator content centre interface. It becomes functional only after this complete SQL file has been run and the Owner/Manager accounts have been provisioned. It supports posts, scripture entries, picture uploads, short video uploads (50 MB limit), YouTube video links, content publishing/unpublishing/deletion, and basic website colour/heading/tagline settings. Long videos should be hosted on YouTube and added as links. It does not provide actual start/stop live broadcasting, Facebook/YouTube simulcasting, a Facebook Page connection, or radio streaming.
+
+
+## 5. Administrator content centre
+After completing the SQL setup and signing in as an approved administrator:
+1. Open the [Network Control Centre](https://myafamyworld-isanco.github.io/Full-Gospel-Media-Network-/#presenter-portal).
+2. Sign in with the administrator email and password.
+3. Scroll to **Network Content Centre** below Presenter Applications.
+4. Select Announcement, Daily Scripture, Picture, Video Upload or YouTube Video Link.
+5. Add a title and message. For picture/video uploads, choose a file. Uploads are limited to 50 MB each. Publish to show the item on the public website.
+6. Use Published Content to unpublish or delete items.
+7. Under Website Appearance, change the background, accent and blue colours, main heading and tagline, then save.
+
+The public website displays published updates in the **Network Updates & Daily Scripture** section. The media bucket is public for viewing; upload, update and delete permissions are restricted to approved network administrators.
