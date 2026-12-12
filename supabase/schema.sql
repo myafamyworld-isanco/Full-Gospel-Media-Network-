@@ -73,3 +73,7 @@ create policy "Admin can update profiles"
 -- Users cannot grant themselves admin access or approve themselves.
 -- Only an existing approved admin can change role or approval_status.
 -- First administrator bootstrap instructions are in SUPABASE_SETUP.md.
+
+
+-- Explicit browser permissions; row-level security still limits which rows can be read or changed.
+grant select, update on public.profiles to authenticated;
