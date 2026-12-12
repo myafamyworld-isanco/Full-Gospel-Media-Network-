@@ -100,6 +100,19 @@ footer strong {color:var(--gold)}
   nav a {font-size:12px}
   .hero {padding:60px 16px}
 }
+ 
+.portal-wrap {max-width:760px;margin:0 auto}
+.portal-tabs {display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.portal-tabs button {flex:1;min-width:130px}
+.portal-panel {background:#102747;border:1px solid #294568;padding:22px;border-radius:10px}
+.portal-panel h3 {color:var(--gold)}
+.portal-status {padding:12px;border-radius:6px;background:#182f4d;margin-top:14px;color:#e4edf8}
+.portal-list {display:grid;gap:12px;margin-top:16px}
+.portal-user {border:1px solid #466080;border-radius:8px;padding:14px;background:#0b1d37}
+.portal-user small {display:block;color:var(--muted);overflow-wrap:anywhere}
+.portal-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.portal-actions button {margin:0}
+button:disabled {opacity:.55;cursor:not-allowed}
 </style>
 </head>
 
@@ -149,6 +162,58 @@ footer strong {color:var(--gold)}
   <strong>Live TV:</strong> This player is connected to our official YouTube channel. It will display the broadcast when a live stream is active. If no programme is live, YouTube may show that the stream is unavailable.
   <br><a href="https://www.youtube.com/@FullGospelMediaNetwork/live" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Open our YouTube Live page</a>
  </div>
+</section>
+
+<section class="container" id="presenter-portal">
+ <div class="section-title">
+  <h2>PRESENTER & ADMIN PORTAL</h2>
+  <p>Secure registration, sign-in and presenter approval for the FULL GOSPEL MEDIA NETWORK.</p>
+ </div>
+ <div class="portal-wrap">
+  <div class="portal-panel">
+   <div class="portal-tabs">
+    <button class="btn" type="button" id="showRegister">Presenter registration</button>
+    <button class="btn outline" type="button" id="showLogin">Sign in</button>
+   </div>
+   <form id="portalRegister">
+    <h3>Create presenter account</h3>
+    <label for="portalFullName">Full name</label>
+    <input id="portalFullName" required autocomplete="name" placeholder="Your full name">
+    <label for="portalPhone">Phone number</label>
+    <input id="portalPhone" type="tel" autocomplete="tel" placeholder="Your phone number">
+    <label for="portalEmail">Email address</label>
+    <input id="portalEmail" type="email" required autocomplete="email" placeholder="Your email address">
+    <label for="portalPassword">Create password (at least 8 characters)</label>
+    <input id="portalPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="Create a password">
+    <label for="portalDestination">Preferred broadcast destination</label>
+    <select id="portalDestination"><option value="youtube">YouTube only</option><option value="facebook">Facebook only</option><option value="both">YouTube and Facebook</option></select>
+    <label for="portalProgramme">Programme name and details</label>
+    <textarea id="portalProgramme" placeholder="Describe your proposed programme"></textarea>
+    <button class="btn" type="submit">REGISTER AS PRESENTER</button>
+   </form>
+   <form id="portalLogin" hidden>
+    <h3>Presenter / administrator sign in</h3>
+    <label for="loginEmail">Email address</label>
+    <input id="loginEmail" type="email" required autocomplete="email" placeholder="Your email address">
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Your password">
+    <button class="btn" type="submit">SIGN IN</button>
+    <button class="btn outline" type="button" id="forgotPassword">Forgot password?</button>
+   </form>
+   <div id="portalMessage" class="portal-status" role="status" aria-live="polite">Registration and sign-in will activate once the network administrator adds the Supabase public connection details.</div>
+  </div>
+  <div class="portal-panel" id="accountPanel" hidden>
+   <h3 id="accountHeading">Your account</h3>
+   <p id="accountSummary"></p>
+   <div id="adminPanel" hidden>
+    <h3>Presenter applications</h3>
+    <p>Review pending presenters and approve or reject their access.</p>
+    <div id="presenterApplications" class="portal-list"></div>
+   </div>
+   <button class="btn outline" type="button" id="signOut">SIGN OUT</button>
+  </div>
+ </div>
+ <div class="notice">Security: New presenter accounts remain pending until approved by an administrator. Never share your password, database password or private platform stream keys.</div>
 </section>
 
 <section class="container" id="broadcast-options">
@@ -322,6 +387,8 @@ footer strong {color:var(--gold)}
  <p>© <span id="year"></span> FULL GOSPEL MEDIA NETWORK. All rights reserved.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
 <script>
 document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -366,6 +433,117 @@ document.getElementById("memberForm").addEventListener("submit", function(e) {
     "\nReason: " + document.getElementById("memberReason").value
   );
 });
+</script>
+<script>
+
+// Supabase authentication and presenter approval portal.
+// The browser uses only the public publishable/anon key; never put a service-role key here.
+(function () {
+ const cfg = window.FGM_SUPABASE_CONFIG || {};
+ const message = document.getElementById("portalMessage");
+ const registerForm = document.getElementById("portalRegister");
+ const loginForm = document.getElementById("portalLogin");
+ const accountPanel = document.getElementById("accountPanel");
+ const adminPanel = document.getElementById("adminPanel");
+ const say = (text) => { if (message) message.textContent = text; };
+ const showRegister = () => { registerForm.hidden = false; loginForm.hidden = true; };
+ const showLogin = () => { registerForm.hidden = true; loginForm.hidden = false; };
+ document.getElementById("showRegister").addEventListener("click", showRegister);
+ document.getElementById("showLogin").addEventListener("click", showLogin);
+ if (!cfg.url || !cfg.publishableKey || cfg.url.includes("PASTE_") || cfg.publishableKey.includes("PASTE_")) {
+   say("The secure portal interface is installed. The administrator must add the Supabase Project URL and public publishable key to activate registration and sign-in.");
+   return;
+ }
+ if (!window.supabase || !window.supabase.createClient) {
+   say("The secure sign-in library could not load. Please refresh the page and try again.");
+   return;
+ }
+ const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+ async function loadAccount(user) {
+   const { data, error } = await client.from("profiles").select("*").eq("id", user.id).single();
+   if (error) { say("Could not load your profile: " + error.message); return; }
+   registerForm.hidden = true; loginForm.hidden = true; accountPanel.hidden = false;
+   document.getElementById("accountHeading").textContent = data.role === "admin" ? "Administrator dashboard" : "Presenter dashboard";
+   document.getElementById("accountSummary").textContent =
+     "Welcome, " + data.full_name + ". Approval status: " + data.approval_status +
+     ". Preferred destination: " + data.preferred_destination + ".";
+   if (data.approval_status !== "approved") {
+     say(data.approval_status === "rejected" ? "Your presenter application was not approved. Please contact the network administrator." : "Your account is registered and awaiting administrator approval.");
+   } else { say("You are signed in. Your account is approved."); }
+   adminPanel.hidden = !(data.role === "admin" && data.approval_status === "approved");
+   if (!adminPanel.hidden) await loadApplications();
+ }
+ async function loadApplications() {
+   const list = document.getElementById("presenterApplications");
+   list.textContent = "Loading applications…";
+   const { data, error } = await client.from("profiles").select("*").order("created_at", { ascending: false });
+   if (error) { list.textContent = "Could not load applications: " + error.message; return; }
+   list.replaceChildren();
+   if (!data.length) { list.textContent = "No presenter applications yet."; return; }
+   data.forEach((p) => {
+     const card = document.createElement("div"); card.className = "portal-user";
+     const title = document.createElement("strong"); title.textContent = p.full_name + " — " + p.approval_status;
+     const detail = document.createElement("small"); detail.textContent = "Phone: " + (p.phone || "Not supplied") + " | Destination: " + p.preferred_destination + " | Programme: " + (p.programme_details || "Not supplied");
+     card.append(title, detail);
+     if (p.role !== "admin" && p.approval_status === "pending") {
+       const actions = document.createElement("div"); actions.className = "portal-actions";
+       [["Approve","approved"],["Reject","rejected"]].forEach(([label,status]) => {
+         const btn = document.createElement("button"); btn.className = "btn" + (status === "rejected" ? " outline" : "");
+         btn.type = "button"; btn.textContent = label;
+         btn.addEventListener("click", async () => {
+           btn.disabled = true;
+           const { error: updateError } = await client.from("profiles").update({ approval_status: status, updated_at: new Date().toISOString() }).eq("id", p.id);
+           if (updateError) { say("Could not update application: " + updateError.message); btn.disabled = false; }
+           else { say("Application " + status + "."); await loadApplications(); }
+         });
+         actions.append(btn);
+       });
+       card.append(actions);
+     }
+     list.append(card);
+   });
+ }
+ registerForm.addEventListener("submit", async (event) => {
+   event.preventDefault(); say("Creating your presenter account…");
+   const fullName = document.getElementById("portalFullName").value.trim();
+   const email = document.getElementById("portalEmail").value.trim();
+   const password = document.getElementById("portalPassword").value;
+   const { data, error } = await client.auth.signUp({
+     email, password,
+     options: { data: {
+       full_name: fullName,
+       phone: document.getElementById("portalPhone").value.trim(),
+       preferred_destination: document.getElementById("portalDestination").value,
+       programme_details: document.getElementById("portalProgramme").value.trim()
+     }}
+   });
+   if (error) { say("Registration failed: " + error.message); return; }
+   if (data.session && data.user) { await loadAccount(data.user); }
+   else { say("Registration received. Check your email for the confirmation link. Your presenter application will remain pending until an administrator approves it."); }
+ });
+ loginForm.addEventListener("submit", async (event) => {
+   event.preventDefault(); say("Signing in…");
+   const { data, error } = await client.auth.signInWithPassword({
+     email: document.getElementById("loginEmail").value.trim(),
+     password: document.getElementById("loginPassword").value
+   });
+   if (error) { say("Sign-in failed: " + error.message); return; }
+   await loadAccount(data.user);
+ });
+ document.getElementById("forgotPassword").addEventListener("click", async () => {
+   const email = document.getElementById("loginEmail").value.trim();
+   if (!email) { say("Enter your email address first, then tap Forgot password."); return; }
+   const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+   say(error ? "Password reset request failed: " + error.message : "If an account exists for that email, Supabase will send a password reset link.");
+ });
+ document.getElementById("signOut").addEventListener("click", async () => {
+   await client.auth.signOut(); accountPanel.hidden = true; showLogin(); say("You have signed out.");
+ });
+ client.auth.getSession().then(({ data }) => {
+   if (data.session) loadAccount(data.session.user);
+ });
+})();
+
 </script>
 
 </body>
