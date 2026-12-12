@@ -1,50 +1,45 @@
-# FULL GOSPEL MEDIA NETWORK — Supabase setup
+# FULL GOSPEL MEDIA NETWORK — final Supabase activation
 
-This repository is a GitHub Pages static website. Supabase will provide authentication and protected presenter profiles. The website does not yet start or relay live broadcasts; that requires a separate streaming integration after accounts are working.
+The website code and public Supabase connection are now in GitHub. The database still needs to be installed inside the owner's Supabase dashboard; that action cannot be performed from this GitHub connection.
 
-## 1. Create your Supabase project
-1. Open https://supabase.com/ and create an account using an email address you control.
-2. Create a new project named `full-gospel-media-network`.
-3. Choose a strong database password and keep it private.
-4. Select a nearby region if available (South Africa region if offered).
-5. Wait for the project to finish provisioning.
+## A. Install the database (one-time)
+1. Open the Supabase project for FULL GOSPEL MEDIA NETWORK.
+2. Open **SQL Editor** → **New query**.
+3. Open this repository file: [supabase/schema.sql](https://github.com/myafamyworld-isanco/Full-Gospel-Media-Network-/blob/main/supabase/schema.sql).
+4. Copy the entire file, paste it into SQL Editor, and press **Run**.
+5. Confirm it says the query ran successfully.
 
-## 2. Create the presenter database
-1. In your Supabase project, open **SQL Editor**.
-2. Choose **New query**.
-3. Open the repository file `supabase/schema.sql`, copy all its contents, paste them into SQL Editor and press **Run**.
-4. Confirm the query completes successfully.
+This creates presenter profiles, the registration trigger, and row-level security policies. New presenters start as pending. Only an approved administrator can approve or reject them.
 
-The schema creates a profile for each registered account. New accounts are presenters with status **pending**. Row Level Security is enabled; presenters can read their own profile, while only an already-approved administrator can approve accounts or change roles.
-
-## 3. Create the first administrator safely
-1. In Supabase, open **Authentication → Users**.
-2. Add the administrator user yourself using an email address you control, and complete any email confirmation required.
-3. Open **SQL Editor** and run the following, replacing the email with the exact administrator email you just created:
+## B. Create the first administrator
+1. Open the live website: https://myafamyworld-isanco.github.io/Full-Gospel-Media-Network-/
+2. Open **Presenter Portal** and register an account using an email address you control. Check your email and confirm the account if Supabase asks.
+3. In Supabase, open **SQL Editor** → **New query**.
+4. Paste the SQL below, replacing the example email with the exact email used for your website registration, then press **Run**:
 
 ```sql
 update public.profiles
-set role = 'admin', approval_status = 'approved'
+set role = 'admin', approval_status = 'approved', updated_at = now()
 where id = (
   select id from auth.users
   where lower(email) = lower('YOUR-ADMIN-EMAIL@example.com')
 );
 ```
 
-4. Check that exactly one profile was updated. Do not share your password or database password.
+5. Check that exactly one row was updated. Sign out of the website and sign in again. Your account should show the Administrator dashboard.
 
-## 4. Public website connection details
-When the project is ready, open **Project Settings → API** (or **Connect**) and copy:
-- Project URL
-- Publishable key (or legacy anon/public key)
+## C. Test presenter approval
+Register a second account using a different email address. Sign in as the administrator, open the Presenter Portal and approve or reject the pending application.
 
-These two values are intended for a browser application when Row Level Security is correctly enabled. Do **not** copy, publish, or send the service_role/secret key. Never put a database password in website code.
+## Security
+- Browser configuration contains only the Project URL and public publishable key.
+- Never place a Supabase secret/service-role key or database password in website code.
+- A secret key was accidentally pasted into the chat earlier. Rotate/revoke that exposed key in Supabase API Keys. Do not share its replacement.
+- Keep email confirmation enabled if possible.
 
-## 5. What to send back here
-Send only the **Project URL** and **publishable/anon key**. They are browser-public credentials, not your password. I can then connect the website sign-in and presenter registration screens to your project.
+## What is ready and what is not
+**Prepared in the website/repository:** live YouTube player, presenter registration and sign-in interface, profile/approval dashboard code, public Supabase configuration, database schema and setup instructions.
 
-## Current capabilities and limitations
-- Database schema for presenter profiles and approval status: prepared.
-- Safe first-admin bootstrap instructions: prepared.
-- Website authentication UI and connection: not yet activated; waiting for your project URL and publishable key.
-- Actual YouTube/Facebook live broadcasting: not connected. Presenter account approval alone does not grant live-streaming capability. We will add platform authorisation and a streaming workflow as a separate step.
+**Needs the owner's one-time Supabase action:** run the SQL schema and promote the first registered account to administrator.
+
+**Not yet implemented:** actual live broadcast starting/ending from the website, Facebook/YouTube simulcasting, Facebook Page integration, radio streaming, and a full content-upload admin system. The platform selection currently records a presenter's preference; it does not itself transmit a live broadcast.
