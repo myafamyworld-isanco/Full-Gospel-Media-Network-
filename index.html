@@ -210,6 +210,35 @@ button:disabled {opacity:.55;cursor:not-allowed}
     <h3>Presenter applications</h3>
     <p>Review pending presenters and approve or reject their access.</p>
     <div id="presenterApplications" class="portal-list"></div>
+
+    <div id="contentCentre" class="portal-panel" hidden style="margin-top:20px">
+      <h3>Network Content Centre</h3>
+      <p>Publish posts, scriptures, photos and videos. Published items appear on the public website.</p>
+      <form id="contentForm">
+        <label for="contentType">What are you publishing?</label>
+        <select id="contentType"><option value="post">Announcement / ministry post</option><option value="scripture">Daily Scripture</option><option value="image">Picture / poster</option><option value="video">Video upload</option><option value="youtube">YouTube video link</option></select>
+        <label for="contentTitle">Title</label><input id="contentTitle" required maxlength="140" placeholder="Enter a title">
+        <label for="contentBody">Message / reflection / Bible verse</label><textarea id="contentBody" placeholder="Write your announcement, scripture reference or reflection"></textarea>
+        <label for="contentFile">Choose picture or short video (for uploads)</label><input id="contentFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime">
+        <label for="contentUrl">YouTube video URL (for YouTube video link)</label><input id="contentUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+        <button class="btn" type="submit">PUBLISH TO WEBSITE</button>
+      </form>
+      <div id="contentMessage" class="portal-status" role="status"></div>
+      <h3>Published content</h3><div id="managedContent" class="portal-list">Loading content…</div>
+      <hr style="border-color:#466080;margin:24px 0">
+      <h3>Website appearance</h3>
+      <p>Change the main colours and website heading without editing code.</p>
+      <form id="designForm">
+        <label for="designPrimary">Main background colour</label><input id="designPrimary" type="color" value="#07152d">
+        <label for="designAccent">Gold / accent colour</label><input id="designAccent" type="color" value="#d8b45a">
+        <label for="designBlue">Secondary blue colour</label><input id="designBlue" type="color" value="#123b70">
+        <label for="designHeading">Website main heading</label><input id="designHeading" maxlength="100" placeholder="FULL GOSPEL MEDIA NETWORK">
+        <label for="designTagline">Website tagline</label><input id="designTagline" maxlength="160" placeholder="Broadcasting the Gospel to the World">
+        <button class="btn" type="submit">SAVE WEBSITE DESIGN</button>
+        <button class="btn outline" type="button" id="resetDesign">RESET DESIGN</button>
+      </form>
+      <div id="designMessage" class="portal-status" role="status"></div>
+    </div>
    </div>
    <button class="btn outline" type="button" id="signOut">SIGN OUT</button>
   </div>
@@ -310,6 +339,11 @@ button:disabled {opacity:.55;cursor:not-allowed}
  </div>
 </section>
 
+
+<section class="container" id="networkUpdates">
+ <div class="section-title"><h2>NETWORK UPDATES & DAILY SCRIPTURE</h2><p>Messages, ministry news, photographs and the daily Word.</p></div>
+ <div id="publicContent" class="grid"><div class="card"><p>Our latest ministry updates will appear here.</p></div></div>
+</section>
 <section class="container" id="community">
  <div class="section-title">
   <h2>CHRISTIAN COMMUNITY</h2>
@@ -459,7 +493,109 @@ document.getElementById("memberForm").addEventListener("submit", function(e) {
    say("The secure sign-in library could not load. Please refresh the page and try again.");
    return;
  }
+
  const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+ const contentCentre = document.getElementById("contentCentre");
+ const contentMessage = document.getElementById("contentMessage");
+ const designMessage = document.getElementById("designMessage");
+ const sayContent = (t) => { if(contentMessage) contentMessage.textContent=t; };
+ const sayDesign = (t) => { if(designMessage) designMessage.textContent=t; };
+ function safeText(tag, text, className) { const el=document.createElement(tag); if(className) el.className=className; el.textContent=text||""; return el; }
+ function applyDesign(settings) {
+   if(!settings) return;
+   const root=document.documentElement;
+   if(settings.background) root.style.setProperty("--navy",settings.background);
+   if(settings.accent) root.style.setProperty("--gold",settings.accent);
+   if(settings.blue) root.style.setProperty("--blue",settings.blue);
+   if(settings.heading) { const h=document.querySelector(".hero h1"); if(h) h.textContent=settings.heading; }
+   if(settings.tagline) { const h=document.querySelector(".hero h3"); if(h) h.textContent=settings.tagline; }
+ }
+ async function loadDesign() {
+   const {data}=await client.from("site_settings").select("settings").eq("id",1).maybeSingle();
+   if(data && data.settings) {
+     applyDesign(data.settings);
+     document.getElementById("designPrimary").value=data.settings.background||"#07152d";
+     document.getElementById("designAccent").value=data.settings.accent||"#d8b45a";
+     document.getElementById("designBlue").value=data.settings.blue||"#123b70";
+     document.getElementById("designHeading").value=data.settings.heading||"FULL GOSPEL MEDIA NETWORK";
+     document.getElementById("designTagline").value=data.settings.tagline||"Broadcasting the Gospel to the World";
+   }
+ }
+ function renderPublicContent(items) {
+   const host=document.getElementById("publicContent"); host.replaceChildren();
+   if(!items || !items.length) { host.append(safeText("p","New ministry updates and scriptures will be shared here soon.","card")); return; }
+   items.forEach(item=>{
+     const card=document.createElement("article"); card.className="card";
+     if(item.media_url && item.content_type==="image") { const img=document.createElement("img"); img.src=item.media_url; img.alt=item.title||"Ministry photograph"; img.style="width:100%;border-radius:7px;object-fit:cover;max-height:360px"; card.append(img); }
+     if(item.media_url && item.content_type==="video") { const v=document.createElement("video"); v.src=item.media_url; v.controls=true; v.playsInline=true; v.style="width:100%;border-radius:7px"; card.append(v); }
+     if(item.content_type==="youtube" && item.media_url) { const link=document.createElement("a"); link.href=item.media_url; link.target="_blank"; link.rel="noopener"; link.className="btn"; link.textContent="WATCH VIDEO"; card.append(link); }
+     card.append(safeText("h3",item.title));
+     if(item.content_type==="scripture") { const ref=safeText("strong",item.body||""); ref.style.color="var(--gold)"; card.append(ref); }
+     else if(item.body) card.append(safeText("p",item.body));
+     card.append(safeText("small",new Date(item.created_at).toLocaleDateString(),""));
+     host.append(card);
+   });
+ }
+ async function loadPublicContent() {
+   const {data,error}=await client.from("network_content").select("*").eq("published",true).order("created_at",{ascending:false}).limit(30);
+   if(!error) renderPublicContent(data);
+ }
+ async function loadManagedContent() {
+   const host=document.getElementById("managedContent"); if(!host) return;
+   host.textContent="Loading published content…";
+   const {data,error}=await client.from("network_content").select("*").order("created_at",{ascending:false}).limit(100);
+   if(error) { host.textContent="Unable to load content: "+error.message; return; }
+   host.replaceChildren();
+   if(!data.length) { host.textContent="No content published yet."; return; }
+   data.forEach(item=>{
+     const card=document.createElement("div"); card.className="portal-user";
+     card.append(safeText("strong",item.title+" — "+item.content_type));
+     card.append(safeText("small",(item.published?"Published":"Not published")+" • "+new Date(item.created_at).toLocaleString()));
+     const actions=document.createElement("div"); actions.className="portal-actions";
+     const toggle=document.createElement("button"); toggle.className="btn outline"; toggle.textContent=item.published?"Unpublish":"Publish";
+     toggle.onclick=async()=>{ const {error}=await client.from("network_content").update({published:!item.published}).eq("id",item.id); if(error) sayContent(error.message); else {sayContent("Content status updated."); await loadManagedContent(); await loadPublicContent();} };
+     const del=document.createElement("button"); del.className="btn outline"; del.textContent="Delete";
+     del.onclick=async()=>{ if(!confirm("Delete this item permanently?")) return; const {error}=await client.from("network_content").delete().eq("id",item.id); if(error) sayContent(error.message); else {sayContent("Content deleted."); await loadManagedContent(); await loadPublicContent();} };
+     actions.append(toggle,del); card.append(actions); host.append(card);
+   });
+ }
+ document.getElementById("contentForm").addEventListener("submit",async e=>{
+   e.preventDefault(); sayContent("Publishing…");
+   const type=document.getElementById("contentType").value, title=document.getElementById("contentTitle").value.trim();
+   const body=document.getElementById("contentBody").value.trim(), file=document.getElementById("contentFile").files[0];
+   let mediaUrl=null;
+   if(type==="image" || type==="video") {
+     if(!file) { sayContent("Please choose a file to upload."); return; }
+     const isImage=file.type.startsWith("image/"), isVideo=file.type.startsWith("video/");
+     if((type==="image"&&!isImage)||(type==="video"&&!isVideo)) { sayContent("Please select a matching image or video file."); return; }
+     if(file.size>50*1024*1024) { sayContent("The upload limit is 50 MB. Use a YouTube link for longer videos."); return; }
+     const ext=(file.name.split(".").pop()||"file").replace(/[^a-zA-Z0-9]/g,"");
+     const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+     const {error:uploadError}=await client.storage.from("network-media").upload(path,file,{upsert:false,contentType:file.type});
+     if(uploadError) { sayContent("Upload failed: "+uploadError.message+" — check that the Supabase setup SQL has been run."); return; }
+     const {data:urlData}=client.storage.from("network-media").getPublicUrl(path); mediaUrl=urlData.publicUrl;
+   } else if(type==="youtube") {
+     mediaUrl=document.getElementById("contentUrl").value.trim();
+     if(!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(mediaUrl)) { sayContent("Enter a valid YouTube URL."); return; }
+   }
+   const {error}=await client.from("network_content").insert({content_type:type,title,body,media_url:mediaUrl,published:true});
+   if(error) { sayContent("Could not publish: "+error.message); return; }
+   e.target.reset(); sayContent("Published successfully. It is now visible on the website."); await loadManagedContent(); await loadPublicContent();
+ });
+ document.getElementById("designForm").addEventListener("submit",async e=>{
+   e.preventDefault();
+   const settings={background:document.getElementById("designPrimary").value,accent:document.getElementById("designAccent").value,blue:document.getElementById("designBlue").value,heading:document.getElementById("designHeading").value.trim(),tagline:document.getElementById("designTagline").value.trim()};
+   const {error}=await client.from("site_settings").upsert({id:1,settings,updated_at:new Date().toISOString()});
+   if(error) { sayDesign("Could not save design: "+error.message); return; }
+   applyDesign(settings); sayDesign("Website design saved and applied.");
+ });
+ document.getElementById("resetDesign").addEventListener("click",async()=>{
+   const settings={background:"#07152d",accent:"#d8b45a",blue:"#123b70",heading:"FULL GOSPEL MEDIA NETWORK",tagline:"Broadcasting the Gospel to the World"};
+   const {error}=await client.from("site_settings").upsert({id:1,settings,updated_at:new Date().toISOString()});
+   if(error) {sayDesign(error.message);return;} applyDesign(settings); await loadDesign(); sayDesign("Original design restored.");
+ });
+ loadDesign(); loadPublicContent();
+
  async function loadAccount(user) {
    const { data, error } = await client.from("profiles").select("*").eq("id", user.id).single();
    if (error) { say("Could not load your profile: " + error.message); return; }
@@ -472,7 +608,7 @@ document.getElementById("memberForm").addEventListener("submit", function(e) {
      say(data.approval_status === "rejected" ? "Your presenter application was not approved. Please contact the network administrator." : "Your account is registered and awaiting administrator approval.");
    } else { say("You are signed in. Your account is approved."); }
    adminPanel.hidden = !(data.role === "admin" && data.approval_status === "approved");
-   if (!adminPanel.hidden) await loadApplications();
+   if (!adminPanel.hidden) { contentCentre.hidden = false; await loadApplications(); await loadManagedContent(); } else { contentCentre.hidden = true; }
  }
  async function loadApplications() {
    const list = document.getElementById("presenterApplications");
