@@ -43,3 +43,25 @@ Register a second account using a different email address. Sign in as the admini
 **Needs the owner's one-time Supabase action:** run the SQL schema and promote the first registered account to administrator.
 
 **Not yet implemented:** actual live broadcast starting/ending from the website, Facebook/YouTube simulcasting, Facebook Page integration, radio streaming, and a full content-upload admin system. The platform selection currently records a presenter's preference; it does not itself transmit a live broadcast.
+
+
+## Two administrator accounts
+The network will have two separate administrator accounts: the main administrator and one trusted second administrator. Both accounts use their own email and password; never share login credentials.
+
+After the first administrator has been created and approved using section B above:
+1. Ask the second administrator to register separately through the website's Presenter Portal using their own email address.
+2. Confirm that they have verified their email and that their profile exists in Supabase Authentication → Users.
+3. In SQL Editor, run the following, replacing the email with the second administrator's exact registered email:
+
+```sql
+update public.profiles
+set role = 'admin', approval_status = 'approved', updated_at = now()
+where id = (
+  select id from auth.users
+  where lower(email) = lower('SECOND-ADMIN-EMAIL@example.com')
+);
+```
+
+4. Confirm exactly one row was updated. The second administrator can then sign in independently and access the administrator dashboard.
+
+Both administrators currently have the same permissions in the prepared portal. Keep administrator access limited to two trusted people. If either person's access must be withdrawn, change their profile role to presenter or revoke their account through the Supabase dashboard.
