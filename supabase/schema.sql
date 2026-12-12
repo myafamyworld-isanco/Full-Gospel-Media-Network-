@@ -1,25 +1,35 @@
 -- FULL GOSPEL MEDIA NETWORK
--- Supabase starter schema for presenter accounts and administrator approval.
--- Run this in Supabase Dashboard > SQL Editor after creating your project.
+-- Presenter accounts and two-tier administrator permissions.
+-- Run in Supabase Dashboard > SQL Editor.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null,
   phone text,
   role text not null default 'presenter' check (role in ('presenter', 'admin')),
+  admin_level text not null default 'presenter' check (admin_level in ('presenter', 'owner', 'manager')),
   approval_status text not null default 'pending' check (approval_status in ('pending', 'approved', 'rejected')),
   preferred_destination text not null default 'youtube' check (preferred_destination in ('youtube', 'facebook', 'both')),
   programme_details text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint profiles_admin_level_consistency check (
+    (role = 'presenter' and admin_level = 'presenter')
+    or (role = 'admin' and admin_level in ('owner', 'manager'))
+  )
+);
+
+-- Safe upgrade when the earlier starter schema is already installed.
+alter table public.profiles add column if not exists admin_level text not null default 'presenter';
+alter table public.profiles drop constraint if exists profiles_admin_level_check;
+alter table public.profiles drop constraint if exists profiles_admin_level_consistency;
+alter table public.profiles add constraint profiles_admin_level_consistency check (
+  (role = 'presenter' and admin_level = 'presenter')
+  or (role = 'admin' and admin_level in ('owner', 'manager'))
 );
 
 create or replace function public.is_network_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = public
+returns boolean language sql stable security definer set search_path = public
 as $$
   select exists (
     select 1 from public.profiles
@@ -27,14 +37,23 @@ as $$
   );
 $$;
 
+create or replace function public.is_network_owner()
+returns boolean language sql stable security definer set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+      and admin_level = 'owner' and approval_status = 'approved'
+  );
+$$;
+
 revoke all on function public.is_network_admin() from public;
+revoke all on function public.is_network_owner() from public;
 grant execute on function public.is_network_admin() to authenticated;
+grant execute on function public.is_network_owner() to authenticated;
 
 create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
+returns trigger language plpgsql security definer set search_path = public
 as $$
 begin
   insert into public.profiles (id, full_name, phone, preferred_destination, programme_details)
@@ -51,29 +70,65 @@ end;
 $$;
 
 drop trigger if exists on_auth_user_created_fgm on auth.users;
-create trigger on_auth_user_created_fgm
-  after insert on auth.users
-  for each row execute procedure public.handle_new_user();
+create trigger on_auth_user_created_fgm after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+-- Authenticated managers cannot promote themselves, change administrator levels,
+-- or edit either administrator's profile. The owner can manage administrator roles.
+create or replace function public.protect_network_admin_roles()
+returns trigger language plpgsql security definer set search_path = public
+as $$
+begin
+  if auth.uid() is not null and not public.is_network_owner() then
+    if new.role is distinct from old.role
+       or new.admin_level is distinct from old.admin_level then
+      raise exception 'Only the primary network administrator can change administrator roles.';
+    end if;
+    if old.role = 'admin' then
+      raise exception 'The secondary administrator cannot modify administrator accounts.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_network_admin_roles_fgm on public.profiles;
+create trigger protect_network_admin_roles_fgm
+before update on public.profiles
+for each row execute procedure public.protect_network_admin_roles();
 
 alter table public.profiles enable row level security;
 
 drop policy if exists "Presenter can read own profile" on public.profiles;
-create policy "Presenter can read own profile"
-  on public.profiles for select
-  to authenticated
-  using (auth.uid() = id or public.is_network_admin());
+create policy "Presenter can read own profile" on public.profiles
+for select to authenticated
+using (auth.uid() = id or public.is_network_admin());
 
 drop policy if exists "Admin can update profiles" on public.profiles;
-create policy "Admin can update profiles"
-  on public.profiles for update
-  to authenticated
-  using (public.is_network_admin())
-  with check (public.is_network_admin());
+drop policy if exists "Owner and manager can update permitted profiles" on public.profiles;
+create policy "Owner and manager can update permitted profiles" on public.profiles
+for update to authenticated
+using (
+  public.is_network_owner()
+  or (public.is_network_admin() and role = 'presenter')
+)
+with check (
+  public.is_network_owner()
+  or (public.is_network_admin() and role = 'presenter')
+);
 
--- Users cannot grant themselves admin access or approve themselves.
--- Only an existing approved admin can change role or approval_status.
--- First administrator bootstrap instructions are in SUPABASE_SETUP.md.
-
-
--- Explicit browser permissions; row-level security still limits which rows can be read or changed.
 grant select, update on public.profiles to authenticated;
+
+-- FIRST ADMIN (owner) bootstrap:
+-- Register the primary administrator through the website first, then run:
+-- update public.profiles set role='admin', admin_level='owner',
+-- approval_status='approved', updated_at=now()
+-- where id=(select id from auth.users where lower(email)=lower('PRIMARY-ADMIN-EMAIL'));
+--
+-- SECOND ADMIN (manager) bootstrap:
+-- Have the second person register with their own email, then run:
+-- update public.profiles set role='admin', admin_level='manager',
+-- approval_status='approved', updated_at=now()
+-- where id=(select id from auth.users where lower(email)=lower('SECOND-ADMIN-EMAIL'));
+--
+-- Never place a Supabase secret/service-role key in browser code.
