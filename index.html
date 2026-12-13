@@ -27,14 +27,15 @@ header {
   position:sticky;top:0;z-index:10;
 }
 .nav {
-  max-width:1150px;margin:auto;padding:15px 20px;
+  max-width:1500px;margin:auto;padding:8px 24px;
   display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:12px;
+  flex-wrap:nowrap;gap:24px;
 }
-.brand {display:flex;align-items:center;gap:12px;flex:0 0 auto;font-weight:bold;font-size:15px;color:var(--gold);letter-spacing:.5px}\n.brand img {width:76px;height:76px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--gold)}
-nav {display:flex;gap:17px;flex-wrap:wrap}
-nav a {font-size:13px;color:white}
-nav a:hover {color:var(--gold)}
+.brand {display:flex;align-items:center;gap:12px;flex:0 0 auto;font-weight:bold;font-size:15px;color:var(--gold);letter-spacing:.5px}
+.brand img {width:76px;height:76px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--gold)}
+nav {display:flex;gap:clamp(8px,1.2vw,20px);flex-wrap:nowrap;align-items:center;justify-content:flex-end}
+nav a {font-size:clamp(11px,.9vw,14px);font-weight:700;color:white;white-space:nowrap;padding:9px 2px;border-bottom:2px solid transparent}
+nav a:hover {color:var(--gold);border-color:var(--gold)}
 .hero {
   text-align:center;padding:85px 20px 75px;
   background:linear-gradient(120deg,#21002f,#4b073d 55%,#21002f);
@@ -113,7 +114,9 @@ footer strong {color:var(--gold)}
 .portal-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .portal-actions button {margin:0}
 button:disabled {opacity:.55;cursor:not-allowed}
-@media (max-width:1050px){.nav{flex-wrap:wrap;justify-content:center}.brand{justify-content:center}nav{flex-wrap:wrap;justify-content:center}}\n@media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}\n</style>
+@media (max-width:1050px){.nav{flex-wrap:wrap;justify-content:center}.brand{justify-content:center}nav{flex-wrap:wrap;justify-content:center}}
+@media (max-width:600px){.nav{padding:8px 12px;gap:8px}.brand img{width:58px;height:58px}.brand{font-size:13px}nav{gap:7px}nav a{font-size:11px;padding:6px 4px}.hero{padding:52px 16px 48px}.container{padding:32px 16px}}
+</style>
 </head>
 
 <body>
@@ -444,7 +447,8 @@ document.getElementById("messageForm").addEventListener("submit", function(e) {
   prepareEmail(
     "FULL GOSPEL NETWORK - " + document.getElementById("msgType").value,
     "Name: " + document.getElementById("msgName").value +
-    "\nMessage: " + document.getElementById("msgBody").value
+    "
+Message: " + document.getElementById("msgBody").value
   );
 });
 
@@ -452,9 +456,12 @@ document.getElementById("broadcastRequestForm").addEventListener("submit", funct
   e.preventDefault();
   prepareEmail("FULL GOSPEL MEDIA NETWORK - Presenter Broadcast Access Request",
     "Presenter: " + document.getElementById("broadcastName").value +
-    "\\nEmail: " + document.getElementById("broadcastEmail").value +
-    "\\nPreferred destination: " + document.getElementById("broadcastPlatform").value +
-    "\\nProgramme details: " + document.getElementById("broadcastProgramme").value
+    "\
+Email: " + document.getElementById("broadcastEmail").value +
+    "\
+Preferred destination: " + document.getElementById("broadcastPlatform").value +
+    "\
+Programme details: " + document.getElementById("broadcastProgramme").value
   );
 });
 
@@ -462,10 +469,14 @@ document.getElementById("memberForm").addEventListener("submit", function(e) {
   e.preventDefault();
   prepareEmail("FULL GOSPEL NETWORK - Membership Application",
     "Name: " + document.getElementById("memberName").value +
-    "\nEmail: " + document.getElementById("memberEmail").value +
-    "\nPhone: " + document.getElementById("memberPhone").value +
-    "\nMembership: " + document.getElementById("memberType").value +
-    "\nReason: " + document.getElementById("memberReason").value
+    "
+Email: " + document.getElementById("memberEmail").value +
+    "
+Phone: " + document.getElementById("memberPhone").value +
+    "
+Membership: " + document.getElementById("memberType").value +
+    "
+Reason: " + document.getElementById("memberReason").value
   );
 });
 </script>
